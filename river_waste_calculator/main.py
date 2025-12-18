@@ -93,6 +93,7 @@ with col7:
         "Transport Cost (€/tonne)"
         , min_value=0.0
         , value=transport_cost
+        , disabled= True if "Scenario 3:" in scenario else False
     )   
 
 with col8:
@@ -103,6 +104,7 @@ with col8:
         , min_value=0.0
         , value=landfill_cost
         # , key=key
+        , disabled= True if "Scenario 3:" in scenario else False
     )
     # if key not in st.session_state:
     #     st.session_state[key] = landfill_cost_per_tonnes
@@ -115,6 +117,34 @@ with col9:
         , min_value=0.0
         , value=intermediate_treatment_cost
         # , key=key
+        , disabled= True if "Scenario 3:" in scenario else False
     )
     # if key not in st.session_state:
     #     st.session_state[key] = intermediate_treatment_cost_per_tonnes
+
+col10, col11 = st.columns(2)
+with col10:
+    key = "facility_capex" 
+    facility_capex = [tc['Intermediate Treatment Facility CAPEX/ton'] for tc in main_df if tc['country'] == country and tc['city'] == city][0] * city_score
+    intermediate_facility_capex = st.number_input(
+        "Intermediate Facility CAPEX (€/tonne)"
+        , min_value=0.0
+        , value=facility_capex
+        # , key=key
+        , disabled= True if "Scenario 3:" not in scenario else False
+    )
+    if key not in st.session_state:
+        st.session_state[key] = intermediate_facility_capex
+
+with col11:
+    key = "facility_opex" 
+    facility_opex = [tc['Intermediate Treatment Facility OPEX/ton'] for tc in main_df if tc['country'] == country and tc['city'] == city][0] * city_score
+    intermediate_facility_opex = st.number_input(
+        "Intermediate Facility OPEX (€/tonne)"
+        , min_value=0.0
+        , value=facility_opex
+        # , key=key
+        , disabled= True if "Scenario 3:" not in scenario else False
+    )
+    if key not in st.session_state:
+        st.session_state[key] = intermediate_facility_opex

@@ -1,5 +1,0 @@
-river_waste:
-  service_account:
-    file_name: config\sa-creds.json
-  scopes:
-    - https://www.googleapis.com/auth/spreadsheets

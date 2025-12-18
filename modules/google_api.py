@@ -9,7 +9,7 @@ class SheetsAPI:
 
     def authenticate(self):
         # Authentication logic here
-        credentials = ServiceAccountCredentials.from_json_keyfile_name(
+        credentials = ServiceAccountCredentials.from_json_keyfile_dict(
             self.credentials_json
             , self.scopes
         )

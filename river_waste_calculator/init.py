@@ -1,6 +1,6 @@
 from dotenv import load_dotenv
 import os, sys
-import yaml
+import json
 
 # Add parent directory into sys.path
 parent_dir = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
@@ -28,26 +28,18 @@ def get_gsheet_instance():
 
     # Case 1: Streamlit Cloud
     if hasattr(st, "secrets") and os.environ.get("ENV") == "production":
-        for key, value in st.secrets.items():
-            if isinstance(value, dict):
-                # flatten nested secrets
-                for sub_key, sub_value in value.items():
-                    os.environ[sub_key.upper()] = str(sub_value)
-            else:
-                os.environ[key.upper()] = str(value)
+        try:
+            gsheet = SheetsAPI(credentials_json=st.secrets["sa_creds"], scopes=st.secrets["scopes"])
+        except Exception as e:
+            print(f"Error creating SheetsAPI instance: {e}")
 
     # Case 2: Local development
     else:
         try:
-
-            project = os.environ.get('PROJECT')
-
-            with open('config/conn.yaml', 'r') as file:
-                config = yaml.safe_load(file)[project]
-
             # Getting GoogleAPI Service Account
-            sa_cred = get_absolute_path(config['service_account'].get('file_name'))
-            gsheet = SheetsAPI(credentials_json = sa_cred, scopes=config['scopes'])
+            with open(get_absolute_path(os.environ.get("SERVICE_ACCOUNT_FILE")), 'r') as sa_file:
+                sa_cred = json.load(sa_file)
+            gsheet = SheetsAPI(credentials_json = sa_cred, scopes=[os.environ.get("SCOPES")])
 
         except ImportError:
             pass

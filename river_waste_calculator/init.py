@@ -1,4 +1,3 @@
-from dotenv import load_dotenv
 import os, sys
 import json
 
@@ -21,15 +20,13 @@ def get_gsheet_instance():
         import streamlit as st
         is_streamlit = True
         
-        # Load environment variables
-        load_dotenv()
     except ImportError:
         is_streamlit = False
 
     # Case 1: Streamlit Cloud
-    if hasattr(st, "secrets") and os.environ.get("ENV") == "production":
+    if hasattr(st, "secrets") and st.secrets['env'].lower() == "production":
         try:
-            gsheet = SheetsAPI(credentials_json=st.secrets["sa_creds"], scopes=st.secrets["scopes"])
+            gsheet = SheetsAPI(credentials_json=st.secrets["sa_creds"], scopes=[st.secrets["scopes"]])
         except Exception as e:
             print(f"Error creating SheetsAPI instance: {e}")
 
@@ -37,9 +34,9 @@ def get_gsheet_instance():
     else:
         try:
             # Getting GoogleAPI Service Account
-            with open(get_absolute_path(os.environ.get("SERVICE_ACCOUNT_FILE")), 'r') as sa_file:
+            with open(get_absolute_path(st.secrets["service_account_file"]), 'r') as sa_file:
                 sa_cred = json.load(sa_file)
-            gsheet = SheetsAPI(credentials_json = sa_cred, scopes=[os.environ.get("SCOPES")])
+            gsheet = SheetsAPI(credentials_json = sa_cred, scopes=[st.secrets["scopes"]])
 
         except ImportError:
             pass
